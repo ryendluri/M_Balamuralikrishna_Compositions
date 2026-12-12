@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preserving the Musical Legacy of Dr. M. Balamurali Krishna</title>
+<meta name="claude:search" content="A searchable catalogue of recordings and compositions of Dr. M. Balamuralikrishna. Type a song name, raga, tala, artist or a line of lyrics, narrow with filters, and open a recording to see its details, lyrics and YouTube link. A painted header with birds and flowers, a short biography, a timeline and contributor photos sits above a white list of results, like a music library or discography.">
+<meta name="description" content="Search recordings and compositions of Dr. M. Balamuralikrishna by song, raga, tala, composer and artist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Noto+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="head">
+      <img class="young" src="img/mbk-young.jpg" alt="Dr. M. Balamurali Krishna as a young man" width="116" height="164">
+      <div class="titlebar">
+        <h1><a href="#">Preserving the Musical Legacy of Dr. M. Balamurali Krishna</a></h1>
+        <p class="sub">Search through the extensive collection of Dr. M. Balamurali Krishna's compositions</p>
+      </div>
+    </div>
+    <form id="f" class="search" role="search">
+      <label class="sr" for="q">Search</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Search a song, raga, tala, artist or lyric line" autofocus>
+      <div class="filters">
+        <select id="fr" aria-label="Raga"></select>
+        <select id="ft" aria-label="Tala"></select>
+        <select id="fy" aria-label="Type"></select>
+        <select id="fa" aria-label="Artist"></select>
+        <select id="fm" aria-label="Media"></select>
+        <label class="chk"><input id="deep" type="checkbox"> Also search lyrics and notes</label>
+        <button id="introbtn" type="button" class="introbtn" aria-controls="intro" aria-expanded="true">Hide introduction</button>
+      </div>
+    </form>
+    <section id="intro" class="intro" aria-label="About Dr. M. Balamurali Krishna">
+      <div class="bio">
+        <p>Dr. Mangalampalli Balamurali Krishna (1930-2016) was an Indian Carnatic vocalist, musician, multi-instrumentalist, playback singer, composer, and character actor. He was awarded the Padma Vibhushan, India's second-highest civilian honor, for his contribution to Indian culture.</p>
+        <p><strong>He belonged to Tyagaraja Parampara: Dr. Mangalampalli Balamurali Krishna guru is Parupalli Ramakrishnaih Pantulu. Parupalli Ramakrishnaih Pantulu was a student of Susarla Dakshinamurthy Sastry, who in turn was a disciple of Manambuchavadi Venkata Subbayya, one of Tyagaraja's prime disciples.</strong></p>
+        <p>Known for his innovative approach to classical music, he modified the traditional seven-string veena into a nine-string instrument and created new ragas including Lavangi, Sidhdhi, Sumukham, Mahathi, Lalit, Bharti, Omkari, Jyoti, and Sushma.</p>
+        <p>His contributions to Indian classical music include composing in all 72 Melakartha ragas, creating new musical forms, and bringing classical music to the masses through various media.</p>
+      </div>
+      <div class="mid">
+        <img class="portrait" src="img/mbk.jpg" alt="Dr. M. Balamurali Krishna seated, in a red kurta" width="204" height="287">
+        <h2 class="ctitle">Contributors</h2>
+        <ul class="contrib">
+          <li><img src="img/c-ramarao.jpg" alt="" width="115" height="150"><span>Ramarao Yendluri</span></li>
+          <li><img src="img/c-chandra.jpg" alt="" width="151" height="146"><span>Chandra Veerapaneni</span></li>
+          <li><img src="img/c-satya.jpg" alt="" width="149" height="150"><span>Satyanarayana Jampa</span></li>
+        </ul>
+      </div>
+      <ol class="timeline">
+        <li style="--c:#2563eb"><b>1930</b><div><h3>Birth and Early Life</h3><p>Born in Sankaraguptam, Andhra Pradesh, showed musical talent from a very young age</p></div></li>
+        <li style="--c:#9333ea"><b>1944</b><div><h3>Professional Debut</h3><p>Started his professional music career at the age of 14</p></div></li>
+        <li style="--c:#16a34a"><b>1963</b><div><h3>Padma Shri Award</h3><p>Received India's fourth-highest civilian award for his contributions to music</p></div></li>
+        <li style="--c:#dc2626"><b>1991</b><div><h3>Padma Vibhushan</h3><p>Awarded India's second-highest civilian honor</p></div></li>
+        <li style="--c:#ca8a04"><b>2016</b><div><h3>Legacy Continues</h3><p>His musical legacy lives on through his compositions and this digital archive</p></div></li>
+      </ol>
+    </section>
+  </div>
+</header>
+<main class="wrap">
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button id="tab-rec" role="tab" aria-selected="true">Recordings <span id="nrec"></span></button>
+      <button id="tab-comp" role="tab" aria-selected="false">Compositions <span id="ncomp"></span></button>
+    </div>
+    <div class="tools">
+      <label for="sort" class="sr">Sort</label>
+      <select id="sort">
+        <option value="t">Sort by title</option>
+        <option value="d">Newest first</option>
+        <option value="r">Sort by raga</option>
+        <option value="a">Sort by artist</option>
+      </select>
+      <button id="clear" type="button" class="ghost">Clear</button>
+    </div>
+  </div>
+  <p id="status" class="status" aria-live="polite">Loading catalogue…</p>
+  <ol id="list" class="list"></ol>
+  <button id="more" type="button" class="more" hidden>Show more</button>
+</main>
+<aside id="panel" class="panel" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+    <button id="close" type="button" class="close" aria-label="Close">×</button>
+    <div id="pbody"></div>
+  </div>
+</aside>
+<footer class="foot wrap">
+  <p id="meta"></p>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
