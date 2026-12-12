@@ -110,7 +110,7 @@ mark{background:light-dark(#ffe58a,#7a5c00);color:inherit;border-radius:3px}
   .bar{position:sticky;top:0;background:var(--bg);z-index:2;margin-top:0;padding-top:12px}
 }
 /* Compositions book card in the left panel. */
-.book{margin-top:14px;background:#fffffff2;color:#1d1416;border:1px solid #0003;border-radius:4px;padding:12px 16px}
+.book{width:100%;box-sizing:border-box;margin-top:14px;background:#fffffff2;color:#1d1416;border:1px solid #0003;border-radius:4px;padding:12px 16px}
 .book h2{font-size:18px;margin:0 0 4px}
 .book p{margin:0 0 10px;font-size:14px;line-height:1.45;color:#3d3336}
 .bookbtns{display:flex;flex-wrap:wrap;gap:8px}
