@@ -1,3 +1,6 @@
 *.sql
 *.dump
 *.csv
+*.TXT
+__pycache__/
+*.pyc

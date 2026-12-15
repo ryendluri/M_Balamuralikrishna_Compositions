@@ -1,58 +1,71 @@
 #!/usr/bin/env python3
-"""Build the static MBK site data from a Postgres data-only dump.
+"""Build the static MBK site data from a Postgres pg_dump file.
 
 Usage:  python3 -I tools/build.py path/to/dump.sql docs/
 
-Reads the INSERT statements, keeps only public catalogue tables
+Reads the INSERT or COPY data, keeps only public catalogue tables
 (song, lyrics, media, raaga, taala, song_type, accompaniment_type) and writes
 docs/data.js. User accounts, e-mails, favourites etc. are never exported.
 Re-run it whenever you have a newer dump. Python 3 standard library only.
 """
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from parse_dump import parse
+from parse_dump import parse, COLUMNS
 
-# Column positions inferred from the dump (it has no CREATE TABLE statements).
-# Names marked GUESS are inferred from the values, not from the real schema.
-SONG = dict(id=0, composer=1, created=2, description=4, lyrics_text=8,
-            mridangam=10,   # GUESS: e.g. "Burra Sriram" (mridangam in description)
-            date=11,        # GUESS: performance / publish date
-            artist=12, title=13, updated=14,
-            violin=16,      # GUESS: e.g. "VL Kumar", "Annavarapu Ramaswami"
-            raaga=17, song_type=18, taala=19, lyrics_id=20, accompaniments=21)
-MEDIA = dict(id=0, key=2, url=4, location_type=5, media_type=6, song_id=7)
-LYRICS = dict(id=0, title=1, text=2)
+# Column names from the real schema (COPY headers in the 15 Dec 2026 dump).
+# Dumps that name their columns (COPY) override these; older INSERT-only dumps
+# use the same order, so these lists are used for them by position.
+SCHEMA = dict(
+    song=['id', 'composer', 'created_at', 'created_by', 'description',
+          'flute_accompaniments', 'ghatam_accompaniments', 'kanjeera_accompaniments',
+          'lyrics', 'morsing_accompaniments', 'mridangam_accompaniments',
+          'recording_date', 'singer', 'title', 'updated_at', 'updated_by',
+          'violion_accompaniments', 'raaga_id', 'song_type_id', 'taala_id',
+          'lyrics_id', 'accompaniments'],
+    media=['id', 'created_at', 'external_media_id', 'updated_at', 'url',
+           'media_loc_type_id', 'media_type_id', 'song_id'],
+    lyrics=['id', 'name', 'content'])
+LOOKUP = ['id', 'created_at', 'description', 'updated_at']  # raaga, taala, song_type, media_*
+# Old single-column accompanist fields, merged into the accompaniments list.
+OLD_ACC = [('flute', 'Flute'), ('ghatam', 'Ghatam'), ('kanjeera', 'Kanjeera'),
+           ('morsing', 'Morsing'), ('mridangam', 'Mridangam'), ('violion', 'Violin')]
 
 YT = re.compile(r'(?:v=|youtu\.be/|/embed/|/shorts/|/live/)([\w-]{11})')
 
 def clean(v):
     if v is None: return ''
-    v = str(v).replace(' ', '\n').replace(' ', '\n')
+    v = str(v).replace('\u2028', '\n').replace('\u2029', '\n')
     return v.strip()
+
+def num(v):
+    return int(v) if isinstance(v, str) and v.isdigit() else v
+
+def rows(t, name):
+    cols = COLUMNS.get(name) or SCHEMA.get(name) or LOOKUP
+    return [dict(zip(cols, r)) for r in t.get(name, [])]
 
 def main(dump, out_dir):
     t = parse(dump)
-    lookup = lambda name: {r[0]: clean(r[2]) for r in t.get(name, [])}
+    lookup = lambda name: {num(r['id']): clean(r['description']) for r in rows(t, name)}
     raagas, taalas, types = lookup('raaga'), lookup('taala'), lookup('song_type')
-    mtypes = {r[0]: clean(r[2]) for r in t.get('media_type', [])}
-    mloc = {r[0]: clean(r[2]) for r in t.get('media_location_type', [])}
+    mtypes, mloc = lookup('media_type'), lookup('media_location_type')
 
     media = {}
-    for m in t.get('media', []):
-        url = clean(m[MEDIA['url']])
-        g = YT.search(url) or YT.search('v=' + clean(m[MEDIA['key']]))
-        media[m[MEDIA['song_id']]] = dict(
+    for m in rows(t, 'media'):
+        url = clean(m['url'])
+        g = YT.search(url) or YT.search('v=' + clean(m['external_media_id']))
+        media[num(m['song_id'])] = dict(
             url=url if url.startswith('http') or not url else 'https://' + re.sub(r'^w+\.', 'www.', url),
-            yt=g.group(1) if g and 'youtube' in mloc.get(m[MEDIA['location_type']], 'YouTube').lower() else '',
-            kind=mtypes.get(m[MEDIA['media_type']], ''))
+            yt=g.group(1) if g and 'youtube' in mloc.get(num(m['media_loc_type_id']), 'YouTube').lower() else '',
+            kind=mtypes.get(num(m['media_type_id']), ''))
 
     comps = {}
-    for r in t.get('lyrics', []):
-        comps[r[0]] = dict(id=r[0], title=clean(r[LYRICS['title']]), lyrics=clean(r[LYRICS['text']]))
+    for r in rows(t, 'lyrics'):
+        comps[num(r['id'])] = dict(id=num(r['id']), title=clean(r['name']), lyrics=clean(r['content']))
 
     songs = []
-    for r in t['song']:
-        g = lambda k: r[SONG[k]] if SONG[k] < len(r) else None
+    for r in rows(t, 'song'):
+        g = lambda k: r.get(k)
         acc = []
         try:
             for a in json.loads(g('accompaniments') or '[]'):
@@ -60,20 +73,22 @@ def main(dump, out_dir):
                 if names: acc.append([clean(a.get('accompanimentTypeName')), names])
         except ValueError:
             pass
-        for k, inst in (('violin', 'Violin'), ('mridangam', 'Mridangam')):
-            n = clean(g(k))
+        for k, inst in OLD_ACC:
+            n = clean(g(k + '_accompaniments'))
             if n and not any(n in ns for i, ns in acc if i == inst):
                 acc.append([inst, [n]])
-        m = media.get(g('id'), {})
-        date = clean(g('date'))[:10]
+        sid, lid = num(g('id')), num(g('lyrics_id'))
+        m = media.get(sid, {})
+        date = clean(g('recording_date'))[:10]
         songs.append(dict(
-            id=g('id'), t=clean(g('title')), c=g('lyrics_id') if g('lyrics_id') in comps else None,
-            r=raagas.get(g('raaga'), clean(g('raaga'))), tl=taalas.get(g('taala'), clean(g('taala'))),
-            ty=types.get(g('song_type'), clean(g('song_type'))),
-            a=clean(g('artist')), cp=re.sub(r'^Dr\. ?M\.? ', 'Dr. M. ', clean(g('composer'))),
+            id=sid, t=clean(g('title')), c=lid if lid in comps else None,
+            r=raagas.get(num(g('raaga_id')), clean(g('raaga_id'))),
+            tl=taalas.get(num(g('taala_id')), clean(g('taala_id'))),
+            ty=types.get(num(g('song_type_id')), clean(g('song_type_id'))),
+            a=clean(g('singer')), cp=re.sub(r'^Dr\. ?M\.? ', 'Dr. M. ', clean(g('composer'))),
             d=date if date[:1].isdigit() else '', acc=acc,
             m=m.get('kind', ''), yt=m.get('yt', ''), u=m.get('url', ''),
-            de=clean(g('description')), ly=clean(g('lyrics_text'))))
+            de=clean(g('description')), ly=clean(g('lyrics'))))
     songs.sort(key=lambda s: (s['t'].lower(), s['d']))
 
     used = {s['c'] for s in songs}
