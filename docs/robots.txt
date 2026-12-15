@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ryendluri.github.io/balamurali.org/sitemap.xml
+Sitemap: https://balamurali.org/sitemap.xml

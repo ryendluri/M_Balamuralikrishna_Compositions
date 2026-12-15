@@ -1,6 +1,6 @@
 # Dr. M. Balamuralikrishna: static searchable archive
 
-Live site: https://ryendluri.github.io/balamurali.org/
+Live site: https://balamurali.org/
 
 A self-contained static site (plain HTML, CSS and JavaScript, no server, no database,
 no build tools) for searching recordings and compositions of Dr. M. Balamuralikrishna.
