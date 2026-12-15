@@ -18,10 +18,10 @@ favourites and other private tables in the dump are ignored and never published.
 
 ## Schema notes
 
-The dump has INSERT statements but no CREATE TABLE, so column meanings in
-`tools/build.py` (the `SONG`, `MEDIA`, `LYRICS` maps) were inferred from the data.
-Fields marked GUESS there should be checked against the real schema
-(`pg_dump --schema-only`). If a future dump changes column order, fix those maps.
+`tools/parse_dump.py` reads both pg_dump formats: `COPY ... FROM stdin` blocks
+(which name their columns) and plain `INSERT` statements. `tools/build.py` maps
+fields by column name; the `SCHEMA` lists there give the column order for older
+INSERT-only dumps. The current site is built from the final dump of 15 Dec 2026.
 
 ## One-file version to download and share
 
