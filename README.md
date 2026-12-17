@@ -16,6 +16,26 @@ no build tools) for searching recordings and compositions of Dr. M. Balamuralikr
 Needs only Python 3 (standard library). User accounts, e-mail addresses,
 favourites and other private tables in the dump are ignored and never published.
 
+## Editing songs on the site (owner only)
+
+Open `edit.html` on the site (https://ryendluri.github.io/balamurali.org/edit.html).
+It is not linked from the public pages and asks search engines not to index it.
+Sign in with a GitHub fine-grained personal access token that has
+**Contents: Read and write** on this repository only. The token stays in your browser.
+
+Each Save commits a small change to `docs/edits.js`, and GitHub Pages republishes
+the site in a few minutes. `app.js` applies `edits.js` on top of `data.js`:
+
+- an edited recording stores only the fields you changed, so a rebuild from a newer
+  dump keeps your changes and still picks up database fixes to other fields;
+- recordings and compositions added on the page get ids from 900001 up, clear of
+  database ids;
+- "Hide from site" leaves a database recording out without deleting it.
+
+`tools/build.py` never touches `edits.js`. If you later put the same change into
+the database, open the recording on `edit.html` and press "Undo my changes" (or
+"Delete this recording" for one you added) so it is not doubled.
+
 ## Schema notes
 
 `tools/parse_dump.py` reads both pg_dump formats: `COPY ... FROM stdin` blocks

@@ -1,6 +1,23 @@
 {
 'use strict';
 const D = window.MBK_DATA || {songs: [], compositions: []};
+// Apply owner edits from edits.js (made on edit.html). Existing records get only the changed fields,
+// new ones (ids from 900000) are added whole, and hidden recordings are left out.
+(E => {
+  if (!E) return;
+  const cs = new Map(D.compositions.map(c => [c.id, c]));
+  for (const [id, p] of Object.entries(E.compositions || {})) {
+    if (cs.has(+id)) Object.assign(cs.get(+id), p);
+    else if (p.title) D.compositions.push(Object.assign({id: +id, title: '', lyrics: ''}, p));
+  }
+  const ss = new Map(D.songs.map(s => [s.id, s]));
+  for (const [id, p] of Object.entries(E.songs || {})) {
+    if (ss.has(+id)) Object.assign(ss.get(+id), p);
+    else if (p.t) D.songs.push(Object.assign({id: +id, t: '', c: null, r: '', tl: '', ty: '', a: '', cp: '', d: '', acc: [], m: '', yt: '', u: '', de: '', ly: ''}, p));
+  }
+  const hide = new Set((E.hidden || []).map(Number));
+  D.songs = D.songs.filter(s => !hide.has(s.id)).sort((a, b) => a.t.toLowerCase().localeCompare(b.t.toLowerCase()) || a.d.localeCompare(b.d));
+})(window.MBK_EDITS);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Embedding YouTube players works on a normal web host (GitHub Pages). Set

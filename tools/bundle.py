@@ -19,6 +19,7 @@ def main(src, out):
     js = lambda n: rd(n).replace('</', '<\\/')
     html = html.replace('<link rel="stylesheet" href="style.css">', '<style>\n' + css + '</style>')
     html = html.replace('<script src="data.js"></script>', '<script>' + js('data.js') + '</script>')
+    html = html.replace('<script src="edits.js"></script>', '<script>' + js('edits.js') + '</script>')
     html = html.replace('<script src="app.js"></script>', '<script>\n' + js('app.js') + '</script>')
     html = re.sub(r'src="(img/[^"]+)"', lambda m: f'src="{data_uri(os.path.join(src, m.group(1)))}"', html)
     # YouTube refuses to play embedded videos from a local file, so link out instead.
