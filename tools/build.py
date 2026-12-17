@@ -5,7 +5,7 @@ Usage:  python3 -I tools/build.py path/to/dump.sql docs/
 
 Reads the INSERT or COPY data, keeps only public catalogue tables
 (song, lyrics, media, raaga, taala, song_type, accompaniment_type) and writes
-docs/data.js. User accounts, e-mails, favourites etc. are never exported.
+docs/data.js (docs/edits.js, written by edit.html, is left alone). User accounts, e-mails, favourites etc. are never exported.
 Re-run it whenever you have a newer dump. Python 3 standard library only.
 """
 import json, os, re, sys
@@ -100,6 +100,9 @@ def main(dump, out_dir):
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
         f.write(';\n')
     print(f"{len(songs)} recordings, {len(data['compositions'])} compositions -> {out_dir}/data.js")
+    edits = os.path.join(out_dir, 'edits.js')
+    if os.path.exists(edits) and '"songs":{}' not in open(edits, encoding='utf-8').read().replace(' ', '').replace('\n', ''):
+        print(f"Note: {edits} holds changes made on edit.html. They still apply on top of the new data.")
 
 if __name__ == '__main__':
     main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'docs')
